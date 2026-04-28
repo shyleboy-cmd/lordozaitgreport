@@ -1,0 +1,167 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abuse Report</title>
+
+<style>
+body {
+    background-color: white;
+    color: blue;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: #f5f5f5;
+    color: blue;
+    border: 1px solid blue;
+}
+
+button {
+    background: blue;
+    color: white;
+    padding: 12px;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+label {
+    display: block;
+    text-align: left;
+}
+
+.note {
+    font-size: 12px;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Abuse Report</h1>
+
+    <select id="reportType">
+        <option value="user">User Report</option>
+        <option value="channel">Channel Report</option>
+    </select>
+
+    <input type="text" id="target" placeholder="Username or Channel Link" required>
+
+    <h3>Select Reasons:</h3>
+
+    <label><input type="checkbox" value="Violence"> Violence</label>
+    <label><input type="checkbox" value="Child Abuse"> Child Abuse</label>
+    <label><input type="checkbox" value="Fraudulent Activity"> Fraudulent Activity</label>
+    <label><input type="checkbox" value="Spam"> Spam</label>
+    <label><input type="checkbox" value="Harassment"> Harassment</label>
+    <label><input type="checkbox" value="Illegal Drugs"> Illegal Drugs</label>
+    <label><input type="checkbox" value="Pornography"> Pornography</label>
+
+    <textarea id="evidence" placeholder="Add evidence or details..."></textarea>
+
+    <h3>Upload Evidence (Image):</h3>
+    <input type="file" id="imageUpload" accept="image/*">
+    <p id="fileName" class="note"></p>
+
+    <p class="note">Note: The image will NOT be sent automatically. Please attach it manually in your email after it opens.</p>
+
+    <button onclick="generateReport()">Submit Report</button>
+</div>
+
+<script>
+const imageInput = document.getElementById("imageUpload");
+const fileNameDisplay = document.getElementById("fileName");
+
+imageInput.addEventListener("change", function() {
+    if (this.files.length > 0) {
+        fileNameDisplay.textContent = "Selected file: " + this.files[0].name;
+    } else {
+        fileNameDisplay.textContent = "";
+    }
+});
+
+function generateReport() {
+    const type = document.getElementById("reportType").value;
+    const target = document.getElementById("target").value;
+    const evidence = document.getElementById("evidence").value;
+
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+    let reasons = [];
+
+    checkboxes.forEach(cb => reasons.push(cb.value));
+
+    if (!target || reasons.length === 0) {
+        alert("Please fill all required fields.");
+        return;
+    }
+
+    let report = "";
+
+    if (type === "user") {
+        report = `Dear Telegram Abuse Team,
+
+I am submitting a formal report regarding the user account: ${target}.
+
+This account is actively engaged in the following violations:
+${reasons.map(r => "- " + r).join("\n")}
+
+Evidence/Details:
+${evidence || "No additional evidence provided."}
+
+Note: Supporting image evidence has been selected and will be attached manually.
+
+The actions of this user pose a direct risk to other users and clearly violate Telegram’s Terms of Service and safety policies. Immediate investigation is strongly recommended.
+
+I urge your team to take appropriate enforcement action without delay.
+
+Thank you.`;
+    }
+
+    if (type === "channel") {
+        report = `Dear Telegram Abuse Team,
+
+I am submitting a formal report regarding the channel: ${target}.
+
+This channel is being used to distribute or promote:
+${reasons.map(r => "- " + r).join("\n")}
+
+Evidence/Details:
+${evidence || "No additional evidence provided."}
+
+Note: Supporting image evidence has been selected and will be attached manually.
+
+This channel poses a risk to the Telegram community and violates platform policies. Urgent review is recommended.
+
+Please take appropriate action, including possible removal.
+
+Thank you.`;
+    }
+
+    const subject = encodeURIComponent("Urgent Abuse Report");
+    const body = encodeURIComponent(report);
+
+    window.location.href = `mailto:abuse@telegram.org?subject=${subject}&body=${body}`;
+}
+</script>
+
+</body>
+</html>
